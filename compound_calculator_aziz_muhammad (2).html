@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compound Calculator | Aziz Muhammad</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:#080e1c;color:#f8fafc;padding:35px 16px}
+.container{max-width:950px;margin:auto}
+header{text-align:center;margin-bottom:35px}
+.logo{display:inline-block;padding:9px 16px;border:1px solid #263c60;border-radius:30px;color:#60a5fa;font-size:12px;letter-spacing:2px;margin-bottom:20px}
+header h1{font-size:clamp(30px,6vw,46px);font-weight:800;letter-spacing:-1.5px}
+header h1 span{color:#3b82f6}
+header p{color:#94a3b8;margin-top:12px;font-size:14px;line-height:1.7}
+.card{background:#111b2e;border:1px solid #24334d;border-radius:18px;padding:25px;margin-bottom:20px}
+.section-title{font-size:17px;margin-bottom:23px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+label{display:block;font-size:13px;color:#a8b6cb;margin-bottom:9px}
+input,select{width:100%;padding:14px;background:#0a1425;border:1px solid #30415e;border-radius:10px;color:white;font-size:15px;outline:none}
+input:focus,select:focus{border-color:#3b82f6}
+button{width:100%;padding:16px;margin-top:24px;border:0;border-radius:11px;background:linear-gradient(100deg,#2563eb,#3b82f6);color:white;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-2px);opacity:.9}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.result{background:#0a1425;border:1px solid #253752;padding:19px;border-radius:13px;min-width:0}
+.result.main{background:linear-gradient(135deg,#153b78,#1d4ed8);border:0}
+.result small{display:block;color:#a8b6cb;font-size:12px;margin-bottom:12px}
+.result strong{font-size:clamp(16px,3vw,22px);overflow-wrap:anywhere}
+.result.main small{color:#dbeafe}
+.result.main strong{color:white}
+.chart-box{height:330px;position:relative}
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
+th,td{padding:15px 10px;border-bottom:1px solid #263650;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:#93a4bd}
+td{color:#dce6f5}
+.note{color:#8192aa;font-size:12px;line-height:1.7;margin-top:16px}
+footer{text-align:center;padding:25px 10px 5px;color:#71839e;font-size:13px;letter-spacing:1px}
+footer strong{display:block;color:#60a5fa;font-size:15px;margin-top:8px;letter-spacing:1.5px}
+@media(max-width:600px){body{padding:25px 12px}.card{padding:19px}.grid{grid-template-columns:1fr}.results{grid-template-columns:1fr}.result{padding:17px}.chart-box{height:270px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="logo">INVESTMENT CALCULATOR</div>
+  <h1>Compound <span>Interest.</span></h1>
+  <p>Discover the power of compounding.<br>Rencanakan investasi dan bangun kekayaan masa depan.</p>
+</header>
+<div class="card">
+  <h2 class="section-title">01. Investment Parameters</h2>
+  <div class="grid">
+    <div><label for="initial">Modal Awal (IDR)</label><input type="number" id="initial" value="100000000" min="0"></div>
+    <div><label for="monthly">Investasi Bulanan (IDR)</label><input type="number" id="monthly" value="1000000" min="0"></div>
+    <div><label for="rate">Annual Return (%)</label><input type="number" id="rate" value="10" min="0" max="100" step="0.1"></div>
+    <div><label for="years">Investment Period (Years)</label><input type="number" id="years" value="20" min="1" max="100"></div>
+    <div><label for="frequency">Compounding Frequency</label><select id="frequency"><option value="1">Yearly</option><option value="4">Quarterly</option><option value="12" selected>Monthly</option><option value="365">Daily</option></select></div>
+    <div><label for="timing">Waktu Setoran Bulanan</label><select id="timing"><option value="0">Akhir bulan</option><option value="1">Awal bulan</option></select></div>
+  </div>
+  <button id="calculateBtn" type="button">Calculate My Investment ↗</button>
+</div>
+<div class="card">
+  <h2 class="section-title">02. Investment Overview</h2>
+  <div class="results">
+    <div class="result main"><small>Future Value</small><strong id="future">Rp0</strong></div>
+    <div class="result"><small>Total Invested</small><strong id="capital">Rp0</strong></div>
+    <div class="result"><small>Total Profit</small><strong id="profit">Rp0</strong></div>
+  </div>
+  <p class="note">Hasil simulasi berdasarkan return tetap. Belum termasuk pajak, biaya investasi, dan inflasi.</p>
+</div>
+<div class="card">
+  <h2 class="section-title">03. Wealth Growth</h2>
+  <div class="chart-box"><canvas id="chart"></canvas></div>
+</div>
+<div class="card">
+  <h2 class="section-title">04. Annual Breakdown</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Year</th><th>Invested</th><th>Portfolio</th><th>Profit</th></tr></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+<footer>
+  Designed for smarter investing
+  <strong>by Aziz Muhammad</strong>
+  <p style="margin-top:10px;font-size:11px;color:#52627a">COMPOUND CALCULATOR © 2026</p>
+</footer>
+</div>
+<script>
+let investmentChart;
+const format = n => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
+function calculate(){
+ const initial=Number(document.getElementById("initial").value);
+ const monthly=Number(document.getElementById("monthly").value);
+ const rate=Number(document.getElementById("rate").value);
+ const years=Number(document.getElementById("years").value);
+ const frequency=Number(document.getElementById("frequency").value);
+ const timing=Number(document.getElementById("timing").value);
+ if(![initial,monthly,rate,years].every(Number.isFinite)||initial<0||monthly<0||rate<0||rate>100||!Number.isInteger(years)||years<1||years>100){
+   alert("Masukkan angka yang valid. Tahun harus 1–100 dan return 0–100%.");
+   return;
+ }
+ let balance=initial,capital=initial;
+ const periodRate=Math.pow(1+rate/100,1/frequency)-1;
+ const monthlyRate=Math.pow(1+periodRate,frequency/12)-1;
+ const labels=["Start"],values=[balance],contributions=[capital];
+ let rows="";
+ for(let month=1;month<=years*12;month++){
+   if(timing===1){balance+=monthly;capital+=monthly;}
+   balance*=1+monthlyRate;
+   if(timing===0){balance+=monthly;capital+=monthly;}
+   if(month%12===0){
+     const year=month/12;
+     labels.push("Year "+year);values.push(balance);contributions.push(capital);
+     rows+=`<tr><td>${year}</td><td>${format(capital)}</td><td>${format(balance)}</td><td>${format(balance-capital)}</td></tr>`;
+   }
+ }
+ document.getElementById("future").textContent=format(balance);
+ document.getElementById("capital").textContent=format(capital);
+ document.getElementById("profit").textContent=format(balance-capital);
+ document.getElementById("tableBody").innerHTML=rows;
+ if(investmentChart)investmentChart.destroy();
+ investmentChart=new Chart(document.getElementById("chart"),{
+   type:"line",
+   data:{labels,datasets:[
+     {label:"Portfolio Value",data:values,borderColor:"#3b82f6",backgroundColor:"rgba(59,130,246,.15)",fill:true,tension:.35,pointRadius:2},
+     {label:"Total Invested",data:contributions,borderColor:"#10b981",backgroundColor:"transparent",tension:.35,pointRadius:2}
+   ]},
+   options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+     plugins:{legend:{labels:{color:"#cbd5e1"}},tooltip:{callbacks:{label:c=>c.dataset.label+": "+format(c.raw)}}},
+     scales:{x:{ticks:{color:"#94a3b8"},grid:{color:"rgba(148,163,184,.08)"}},y:{ticks:{color:"#94a3b8",callback:v=>"Rp"+new Intl.NumberFormat("id-ID",{notation:"compact"}).format(v)},grid:{color:"rgba(148,163,184,.08)"}}}
+   }
+ });
+}
+document.getElementById("calculateBtn").addEventListener("click",calculate);
+calculate();
+</script>
+</body>
+</html>
